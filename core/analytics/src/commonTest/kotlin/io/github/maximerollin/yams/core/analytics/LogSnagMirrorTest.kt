@@ -8,19 +8,38 @@ import kotlin.test.assertNull
 class LogSnagMirrorTest {
     @Test
     fun closedChannelPrefixesEventWithTest() {
-        assertEquals("Test game created", logSnagEventName("game created", "closed"))
+        assertEquals("Test purchase succeeded", logSnagEventName("purchase succeeded", "closed"))
     }
 
     @Test
     fun productionChannelKeepsRawEventName() {
-        assertEquals("game created", logSnagEventName("game created", "production"))
+        assertEquals("purchase succeeded", logSnagEventName("purchase succeeded", "production"))
+        assertEquals("review prompt shown", logSnagEventName("review prompt shown", "production"))
+    }
+
+    @Test
+    fun onlyAllowedEventsArePublishedToTheFeed() {
+        listOf(
+            "game created",
+            "game completed",
+            "game abandoned",
+            "player created",
+            "paywall screen viewed",
+            "purchase started",
+            "review dialog opened",
+        ).forEach { event ->
+            assertNull(
+                logSnagEventName(event, "production"),
+                "expected '$event' not to be published to the LogSnag feed",
+            )
+        }
     }
 
     @Test
     fun unsupportedChannelsDisableDelivery() {
         listOf("local", "internal", "unknown").forEach { channel ->
             assertNull(
-                logSnagEventName("game created", channel),
+                logSnagEventName("purchase succeeded", channel),
                 "expected LogSnag delivery to be disabled for channel '$channel'",
             )
         }
@@ -28,16 +47,14 @@ class LogSnagMirrorTest {
 
     @Test
     fun eventNamesNeverReceiveAndroidPrefix() {
-        assertFalse(logSnagEventName("game created", "production")!!.startsWith("android"))
-        assertFalse(logSnagEventName("game created", "closed")!!.contains("android"))
+        assertFalse(logSnagEventName("purchase succeeded", "production")!!.startsWith("android"))
+        assertFalse(logSnagEventName("purchase succeeded", "closed")!!.contains("android"))
     }
 
     @Test
     fun everyKnownEventUsesItsOwnLogSnagEmoji() {
-        assertEquals("🎲", logSnagEventIcon("game created"))
-        assertEquals("🤖", logSnagEventIcon("assistant ia clicked"))
-        assertEquals("🧠", logSnagEventIcon("dice assistant discovery acknowledged"))
-        assertEquals("⏳", logSnagEventIcon("review postponed"))
+        assertEquals("🎉", logSnagEventIcon("purchase succeeded"))
+        assertEquals("💬", logSnagEventIcon("review prompt shown"))
         assertEquals("📌", logSnagEventIcon("unknown event"))
     }
 
@@ -46,6 +63,8 @@ class LogSnagMirrorTest {
         assertEquals("Games created", logSnagInsightTitle("game created", "production"))
         assertEquals("Games completed", logSnagInsightTitle("game completed", "production"))
         assertEquals("Games abandoned", logSnagInsightTitle("game abandoned", "production"))
+        assertEquals("Purchases succeeded", logSnagInsightTitle("purchase succeeded", "production"))
+        assertEquals("Review prompts shown", logSnagInsightTitle("review prompt shown", "production"))
     }
 
     @Test

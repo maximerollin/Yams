@@ -5,17 +5,22 @@ internal const val LOGSNAG_CHANNEL: String = "analytics"
 
 /**
  * Returns the LogSnag event name for the given raw (un-prefixed) [event] on the
- * supplied [releaseChannel], or `null` when LogSnag delivery is disabled for that
- * channel.
+ * supplied [releaseChannel], or `null` when the event is not published to the
+ * LogSnag feed or when LogSnag delivery is disabled for that channel.
+ *
+ * Only [LOGGED_EVENTS] reach the feed; other events may still bump an insight
+ * counter through [logSnagInsightTitle].
  *
  * The raw event never receives the `android` platform prefix that PostHog uses.
  */
-internal fun logSnagEventName(event: String, releaseChannel: String): String? =
-    when (releaseChannel) {
+internal fun logSnagEventName(event: String, releaseChannel: String): String? {
+    if (event !in LOGGED_EVENTS) return null
+    return when (releaseChannel) {
         CLOSED_RELEASE_CHANNEL -> "$CLOSED_EVENT_PREFIX$event"
         PRODUCTION_RELEASE_CHANNEL -> event
         else -> null
     }
+}
 
 /** Returns the single emoji used to identify [event] in LogSnag. */
 internal fun logSnagEventIcon(event: String): String =
@@ -67,31 +72,19 @@ private val INSIGHT_TITLES_BY_EVENT: Map<String, String> = mapOf(
     "game created" to "Games created",
     "game completed" to "Games completed",
     "game abandoned" to "Games abandoned",
+    "purchase succeeded" to "Purchases succeeded",
+    "review prompt shown" to "Review prompts shown",
+)
+
+/** Raw events published to the LogSnag `analytics` feed. */
+private val LOGGED_EVENTS: Set<String> = setOf(
+    "purchase succeeded",
+    "review prompt shown",
 )
 
 private const val DEFAULT_LOGSNAG_EVENT_ICON = "📌"
 
 private val LOGSNAG_EVENT_ICONS: Map<String, String> = mapOf(
-    "application installed" to "📲",
-    "game created" to "🎲",
-    "game completed" to "🏆",
-    "game abandoned" to "🚪",
-    "player created" to "👤",
-    "player updated" to "✏️",
-    "player deleted" to "🗑️",
-    "review discovery acknowledged" to "👍",
-    "review dialog opened" to "⭐",
-    "review postponed" to "⏳",
     "review prompt shown" to "💬",
-    "assistant ia clicked" to "🤖",
-    "assistant ia scan started" to "📷",
-    "dice assistant discovery acknowledged" to "🧠",
-    "gameplay density discovery acknowledged" to "📐",
-    "paywall screen viewed" to "👑",
-    "purchase started" to "🛒",
     "purchase succeeded" to "🎉",
-    "purchase failed" to "⚠️",
-    "purchase restore started" to "🔄",
-    "purchase restore completed" to "✅",
-    "purchase restore failed" to "❌",
 )

@@ -35,39 +35,67 @@ class IosAnalyticsDispatcherTest {
         )
 
         PlatformAnalyticsTracker().capture(
-            event = "player created",
-            properties = mapOf("avatar_source" to "preset", "missing" to null),
+            event = "purchase succeeded",
+            properties = mapOf("product_id" to "yams_plus", "missing" to null),
         )
 
-        assertEquals("ios player created", postHogEvent)
+        assertEquals("ios purchase succeeded", postHogEvent)
         assertEquals(
             mapOf(
-                "avatar_source" to "preset",
+                "product_id" to "yams_plus",
                 "platform" to "ios",
                 "release_channel" to "production",
             ),
             postHogProperties,
         )
-        assertEquals("player_created", firebaseEvent)
+        assertEquals("purchase_succeeded", firebaseEvent)
         assertEquals(
             mapOf(
-                "avatar_source" to "preset",
+                "product_id" to "yams_plus",
                 "platform" to "ios",
                 "release_channel" to "production",
             ),
             firebaseProperties,
         )
-        assertEquals("player created", logSnagEvent)
-        assertEquals("👤", logSnagIcon)
+        assertEquals("purchase succeeded", logSnagEvent)
+        assertEquals("🎉", logSnagIcon)
         assertEquals(
             mapOf(
-                "avatar-source" to "preset",
+                "product-id" to "yams_plus",
                 "platform" to "ios",
                 "release-channel" to "production",
             ),
             logSnagTags,
         )
-        assertNull(logSnagInsight)
+        assertEquals("Purchases succeeded", logSnagInsight)
+    }
+
+    @Test
+    fun insightOnlyEventsAreForwardedWithoutFeedEvent() {
+        var logSnagCalls = 0
+        var logSnagEvent: String? = "not-null"
+        var logSnagInsight: String? = null
+
+        IosAnalyticsDispatcher.configure(
+            releaseChannel = "production",
+            postHogCapture = { _, _ -> },
+            firebaseCapture = { _, _ -> },
+            logSnagCapture = { event, _, _, insight ->
+                logSnagCalls++
+                logSnagEvent = event
+                logSnagInsight = insight
+            },
+        )
+
+        PlatformAnalyticsTracker().capture(event = "game created")
+
+        assertEquals(1, logSnagCalls)
+        assertNull(logSnagEvent)
+        assertEquals("Games created", logSnagInsight)
+
+        PlatformAnalyticsTracker().capture(event = "player created")
+
+        assertEquals(1, logSnagCalls)
     }
 
     @Test

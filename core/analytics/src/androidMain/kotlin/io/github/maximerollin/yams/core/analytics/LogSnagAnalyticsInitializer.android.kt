@@ -35,20 +35,21 @@ public object LogSnagAnalyticsInitializer {
     ) {
         val logSnag = client ?: return
         val releaseChannel = AnalyticsRuntimeConfig.releaseChannel
-        val logSnagEvent = logSnagEventName(event, releaseChannel) ?: return
 
-        runCatching {
-            logSnag.track(
-                channel = LOGSNAG_CHANNEL,
-                event = logSnagEvent,
-                icon = logSnagEventIcon(event),
-                userId = userId,
-                tags = properties.toLogSnagTags(),
-                notify = false,
-            )
+        logSnagEventName(event, releaseChannel)?.let { logSnagEvent ->
+            runCatching {
+                logSnag.track(
+                    channel = LOGSNAG_CHANNEL,
+                    event = logSnagEvent,
+                    icon = logSnagEventIcon(event),
+                    userId = userId,
+                    tags = properties.toLogSnagTags(),
+                    notify = false,
+                )
+            }
         }
 
-        // Bump the matching insight counter (games created / completed / abandoned).
+        // Bump the matching insight counter (games, purchases, review prompts).
         logSnagInsightTitle(event, releaseChannel)?.let { title ->
             runCatching { logSnag.insightIncrement(title = title, value = 1) }
         }

@@ -102,13 +102,6 @@ internal class HomeViewModel(
     fun onInAppReviewDiscoveryAcknowledged() {
         viewModelScope.launch {
             preferenceRepository.setHasSeenInAppReviewDiscovery()
-            val numberOfFinishedGames = gameRepository.getNumberOfFinishedGames().first()
-            analyticsTracker.capture(
-                event = "review discovery acknowledged",
-                properties = mapOf(
-                    "finished_games_bucket" to numberOfFinishedGames.toAnalyticsCountBucket(),
-                ),
-            )
         }
     }
 

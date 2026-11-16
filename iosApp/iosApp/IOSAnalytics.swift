@@ -89,7 +89,7 @@ private enum LogSnagClient {
     static func capture(
         token: String,
         project: String,
-        event: String,
+        event: String?,
         icon: String,
         tags: [String: String],
         insightTitle: String?
@@ -98,22 +98,24 @@ private enum LogSnagClient {
         let cleanProject = project.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanToken.isEmpty, !cleanProject.isEmpty else { return }
 
-        let eventBody: [String: Any] = [
-            "project": cleanProject,
-            "channel": "analytics",
-            "event": event,
-            "icon": icon,
-            "user_id": userID,
-            "tags": tags,
-            "notify": false,
-        ]
+        if let event {
+            let eventBody: [String: Any] = [
+                "project": cleanProject,
+                "channel": "analytics",
+                "event": event,
+                "icon": icon,
+                "user_id": userID,
+                "tags": tags,
+                "notify": false,
+            ]
 
-        send(
-            url: logURL,
-            method: "POST",
-            token: cleanToken,
-            body: eventBody
-        )
+            send(
+                url: logURL,
+                method: "POST",
+                token: cleanToken,
+                body: eventBody
+            )
+        }
 
         if let insightTitle {
             send(
