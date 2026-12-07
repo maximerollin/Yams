@@ -14,6 +14,7 @@ import androidx.compose.animation.slideOutHorizontally
 
 import io.github.maximerollin.yams.core.review.InAppReviewKit
 import io.github.maximerollin.yams.navigation.PredictiveBackGestureAnimations
+import io.github.maximerollin.yams.update.ForcedUpdateController
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -27,6 +28,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         InAppReviewKit.init(this)
+        ForcedUpdateController(this)
 
         setContent {
             App(

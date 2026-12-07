@@ -77,7 +77,10 @@ dependencies {
     implementation(libs.androidx.startup)
     implementation(libs.filekit.core)
     implementation(libs.revenuecat.purchases.core)
+    implementation(libs.play.app.update)
 
     implementation(project.dependencies.platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
+
+    testImplementation(libs.junit)
 }

@@ -12,6 +12,11 @@ on:
           - internal
           - alpha
           - production
+      force_update:
+        description: Force users on older versions to install this release (in-app update priority 5)
+        required: true
+        default: false
+        type: boolean
 
 jobs:
   build:
@@ -128,3 +133,5 @@ jobs:
           releaseFiles: ${{ github.workspace }}/app-release-signed.aab
           mappingFile: ${{ github.workspace }}/mapping.txt
           tracks: ${{ github.event.inputs.track }}
+          # Priority >= 4 triggers the blocking update screen (ForcedUpdatePolicy.kt).
+          inAppUpdatePriority: ${{ inputs.force_update && 5 || 0 }}
