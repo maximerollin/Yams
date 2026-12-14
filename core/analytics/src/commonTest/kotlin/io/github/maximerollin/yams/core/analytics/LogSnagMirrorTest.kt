@@ -18,20 +18,45 @@ class LogSnagMirrorTest {
     }
 
     @Test
-    fun onlyAllowedEventsArePublishedToTheFeed() {
-        listOf(
-            "game created",
-            "game completed",
-            "game abandoned",
-            "player created",
-            "paywall screen viewed",
-            "purchase started",
-            "review dialog opened",
-        ).forEach { event ->
-            assertNull(
-                logSnagEventName(event, "production"),
-                "expected '$event' not to be published to the LogSnag feed",
-            )
+    fun knownEventsArePublishedToTheFeed() {
+        assertEquals("game created", logSnagEventName("game created", "production"))
+        assertEquals("player created", logSnagEventName("player created", "production"))
+        assertEquals("application installed", logSnagEventName("application installed", "production"))
+    }
+
+    @Test
+    fun unknownEventsAreNotPublishedToTheFeed() {
+        assertNull(logSnagEventName("unknown event", "production"))
+        assertNull(logSnagEventChannel("unknown event"))
+    }
+
+    @Test
+    fun eventsArePublishedToTheirDedicatedChannel() {
+        mapOf(
+            "application installed" to "installs",
+            "game created" to "games",
+            "game completed" to "games",
+            "game abandoned" to "games",
+            "gameplay density discovery acknowledged" to "games",
+            "player created" to "players",
+            "player updated" to "players",
+            "player deleted" to "players",
+            "review discovery acknowledged" to "reviews",
+            "review dialog opened" to "reviews",
+            "review postponed" to "reviews",
+            "review prompt shown" to "reviews",
+            "assistant ia clicked" to "assistant",
+            "assistant ia scan started" to "assistant",
+            "dice assistant discovery acknowledged" to "assistant",
+            "paywall screen viewed" to "purchases",
+            "purchase started" to "purchases",
+            "purchase succeeded" to "purchases",
+            "purchase failed" to "purchases",
+            "purchase restore started" to "purchases",
+            "purchase restore completed" to "purchases",
+            "purchase restore failed" to "purchases",
+        ).forEach { (event, channel) ->
+            assertEquals(channel, logSnagEventChannel(event), "unexpected channel for '$event'")
         }
     }
 
@@ -53,6 +78,10 @@ class LogSnagMirrorTest {
 
     @Test
     fun everyKnownEventUsesItsOwnLogSnagEmoji() {
+        assertEquals("🎲", logSnagEventIcon("game created"))
+        assertEquals("🤖", logSnagEventIcon("assistant ia clicked"))
+        assertEquals("🧠", logSnagEventIcon("dice assistant discovery acknowledged"))
+        assertEquals("⏳", logSnagEventIcon("review postponed"))
         assertEquals("🎉", logSnagEventIcon("purchase succeeded"))
         assertEquals("💬", logSnagEventIcon("review prompt shown"))
         assertEquals("📌", logSnagEventIcon("unknown event"))

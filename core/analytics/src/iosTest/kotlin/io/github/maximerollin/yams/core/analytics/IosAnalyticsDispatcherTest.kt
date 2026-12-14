@@ -11,6 +11,7 @@ class IosAnalyticsDispatcherTest {
         var postHogProperties: Map<String, Any>? = null
         var firebaseEvent: String? = null
         var firebaseProperties: Map<String, String>? = null
+        var logSnagChannel: String? = null
         var logSnagEvent: String? = null
         var logSnagIcon: String? = null
         var logSnagTags: Map<String, String>? = null
@@ -26,7 +27,8 @@ class IosAnalyticsDispatcherTest {
                 firebaseEvent = event
                 firebaseProperties = properties
             },
-            logSnagCapture = { event, icon, tags, insight ->
+            logSnagCapture = { channel, event, icon, tags, insight ->
+                logSnagChannel = channel
                 logSnagEvent = event
                 logSnagIcon = icon
                 logSnagTags = tags
@@ -57,6 +59,7 @@ class IosAnalyticsDispatcherTest {
             ),
             firebaseProperties,
         )
+        assertEquals("purchases", logSnagChannel)
         assertEquals("purchase succeeded", logSnagEvent)
         assertEquals("🎉", logSnagIcon)
         assertEquals(
@@ -71,29 +74,32 @@ class IosAnalyticsDispatcherTest {
     }
 
     @Test
-    fun insightOnlyEventsAreForwardedWithoutFeedEvent() {
+    fun feedOnlyEventsAreForwardedWithoutInsight() {
         var logSnagCalls = 0
-        var logSnagEvent: String? = "not-null"
-        var logSnagInsight: String? = null
+        var logSnagChannel: String? = null
+        var logSnagEvent: String? = null
+        var logSnagInsight: String? = "not-null"
 
         IosAnalyticsDispatcher.configure(
             releaseChannel = "production",
             postHogCapture = { _, _ -> },
             firebaseCapture = { _, _ -> },
-            logSnagCapture = { event, _, _, insight ->
+            logSnagCapture = { channel, event, _, _, insight ->
                 logSnagCalls++
+                logSnagChannel = channel
                 logSnagEvent = event
                 logSnagInsight = insight
             },
         )
 
-        PlatformAnalyticsTracker().capture(event = "game created")
+        PlatformAnalyticsTracker().capture(event = "player created")
 
         assertEquals(1, logSnagCalls)
-        assertNull(logSnagEvent)
-        assertEquals("Games created", logSnagInsight)
+        assertEquals("players", logSnagChannel)
+        assertEquals("player created", logSnagEvent)
+        assertNull(logSnagInsight)
 
-        PlatformAnalyticsTracker().capture(event = "player created")
+        PlatformAnalyticsTracker().capture(event = "unknown event")
 
         assertEquals(1, logSnagCalls)
     }
@@ -110,7 +116,7 @@ class IosAnalyticsDispatcherTest {
                 capturedProperties = properties
             },
             firebaseCapture = { _, _ -> },
-            logSnagCapture = { _, _, _, _ -> },
+            logSnagCapture = { _, _, _, _, _ -> },
         )
 
         IosAnalyticsDispatcher.captureApplicationInstalled(

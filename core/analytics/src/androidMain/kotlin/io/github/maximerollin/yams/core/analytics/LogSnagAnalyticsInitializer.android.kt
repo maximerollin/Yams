@@ -36,10 +36,12 @@ public object LogSnagAnalyticsInitializer {
         val logSnag = client ?: return
         val releaseChannel = AnalyticsRuntimeConfig.releaseChannel
 
-        logSnagEventName(event, releaseChannel)?.let { logSnagEvent ->
+        val logSnagChannel = logSnagEventChannel(event)
+        val logSnagEvent = logSnagEventName(event, releaseChannel)
+        if (logSnagChannel != null && logSnagEvent != null) {
             runCatching {
                 logSnag.track(
-                    channel = LOGSNAG_CHANNEL,
+                    channel = logSnagChannel,
                     event = logSnagEvent,
                     icon = logSnagEventIcon(event),
                     userId = userId,

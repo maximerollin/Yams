@@ -30,10 +30,11 @@ enum IOSAnalytics {
                     parameters: properties.mapValues { $0 as Any }
                 )
             },
-            logSnagCapture: { event, icon, tags, insightTitle in
+            logSnagCapture: { channel, event, icon, tags, insightTitle in
                 LogSnagClient.capture(
                     token: buildConfig.LOGSNAG_TOKEN,
                     project: buildConfig.LOGSNAG_PROJECT,
+                    channel: channel,
                     event: event,
                     icon: icon,
                     tags: tags,
@@ -89,6 +90,7 @@ private enum LogSnagClient {
     static func capture(
         token: String,
         project: String,
+        channel: String?,
         event: String?,
         icon: String,
         tags: [String: String],
@@ -98,10 +100,10 @@ private enum LogSnagClient {
         let cleanProject = project.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanToken.isEmpty, !cleanProject.isEmpty else { return }
 
-        if let event {
+        if let channel, let event {
             let eventBody: [String: Any] = [
                 "project": cleanProject,
-                "channel": "analytics",
+                "channel": channel,
                 "event": event,
                 "icon": icon,
                 "user_id": userID,

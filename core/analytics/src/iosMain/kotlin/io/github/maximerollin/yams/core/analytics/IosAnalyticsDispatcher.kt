@@ -3,13 +3,13 @@ package io.github.maximerollin.yams.core.analytics
 public object IosAnalyticsDispatcher {
     private var postHogCapture: ((String, Map<String, Any>) -> Unit)? = null
     private var firebaseCapture: ((String, Map<String, String>) -> Unit)? = null
-    private var logSnagCapture: ((String?, String, Map<String, String>, String?) -> Unit)? = null
+    private var logSnagCapture: ((String?, String?, String, Map<String, String>, String?) -> Unit)? = null
 
     public fun configure(
         releaseChannel: String,
         postHogCapture: (String, Map<String, Any>) -> Unit,
         firebaseCapture: (String, Map<String, String>) -> Unit,
-        logSnagCapture: (String?, String, Map<String, String>, String?) -> Unit,
+        logSnagCapture: (String?, String?, String, Map<String, String>, String?) -> Unit,
     ) {
         AnalyticsRuntimeConfig.releaseChannel = releaseChannel.trim().ifBlank { DEFAULT_RELEASE_CHANNEL }
         this.postHogCapture = postHogCapture
@@ -50,9 +50,11 @@ public object IosAnalyticsDispatcher {
     ) {
         val releaseChannel = AnalyticsRuntimeConfig.releaseChannel
         val mirroredEvent = logSnagEventName(event, releaseChannel)
+        val mirroredChannel = mirroredEvent?.let { logSnagEventChannel(event) }
         val insightTitle = logSnagInsightTitle(event, releaseChannel)
         if (mirroredEvent == null && insightTitle == null) return
         logSnagCapture?.invoke(
+            mirroredChannel,
             mirroredEvent,
             logSnagEventIcon(event),
             properties.toLogSnagTags(),
