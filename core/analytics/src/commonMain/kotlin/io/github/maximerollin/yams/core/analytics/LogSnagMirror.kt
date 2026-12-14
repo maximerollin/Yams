@@ -1,26 +1,30 @@
 package io.github.maximerollin.yams.core.analytics
 
-/** Channel every mirrored LogSnag event is published to. */
-internal const val LOGSNAG_CHANNEL: String = "analytics"
-
 /**
  * Returns the LogSnag event name for the given raw (un-prefixed) [event] on the
  * supplied [releaseChannel], or `null` when the event is not published to the
  * LogSnag feed or when LogSnag delivery is disabled for that channel.
  *
- * Only [LOGGED_EVENTS] reach the feed; other events may still bump an insight
- * counter through [logSnagInsightTitle].
+ * Only events listed in [LOGSNAG_CHANNELS_BY_EVENT] reach the feed; other events
+ * may still bump an insight counter through [logSnagInsightTitle].
  *
  * The raw event never receives the `android` platform prefix that PostHog uses.
  */
 internal fun logSnagEventName(event: String, releaseChannel: String): String? {
-    if (event !in LOGGED_EVENTS) return null
+    if (event !in LOGSNAG_CHANNELS_BY_EVENT) return null
     return when (releaseChannel) {
         CLOSED_RELEASE_CHANNEL -> "$CLOSED_EVENT_PREFIX$event"
         PRODUCTION_RELEASE_CHANNEL -> event
         else -> null
     }
 }
+
+/**
+ * Returns the dedicated LogSnag channel [event] is published to, or `null` when the
+ * event is not published to the LogSnag feed.
+ */
+internal fun logSnagEventChannel(event: String): String? =
+    LOGSNAG_CHANNELS_BY_EVENT[event]
 
 /** Returns the single emoji used to identify [event] in LogSnag. */
 internal fun logSnagEventIcon(event: String): String =
@@ -76,15 +80,62 @@ private val INSIGHT_TITLES_BY_EVENT: Map<String, String> = mapOf(
     "review prompt shown" to "Review prompts shown",
 )
 
-/** Raw events published to the LogSnag `analytics` feed. */
-private val LOGGED_EVENTS: Set<String> = setOf(
-    "purchase succeeded",
-    "review prompt shown",
+private const val INSTALLS_CHANNEL = "installs"
+private const val GAMES_CHANNEL = "games"
+private const val PLAYERS_CHANNEL = "players"
+private const val REVIEWS_CHANNEL = "reviews"
+private const val ASSISTANT_CHANNEL = "assistant"
+private const val PURCHASES_CHANNEL = "purchases"
+
+/** Raw events published to the LogSnag feed, each in its dedicated channel. */
+private val LOGSNAG_CHANNELS_BY_EVENT: Map<String, String> = mapOf(
+    "application installed" to INSTALLS_CHANNEL,
+    "game created" to GAMES_CHANNEL,
+    "game completed" to GAMES_CHANNEL,
+    "game abandoned" to GAMES_CHANNEL,
+    "gameplay density discovery acknowledged" to GAMES_CHANNEL,
+    "player created" to PLAYERS_CHANNEL,
+    "player updated" to PLAYERS_CHANNEL,
+    "player deleted" to PLAYERS_CHANNEL,
+    "review discovery acknowledged" to REVIEWS_CHANNEL,
+    "review dialog opened" to REVIEWS_CHANNEL,
+    "review postponed" to REVIEWS_CHANNEL,
+    "review prompt shown" to REVIEWS_CHANNEL,
+    "assistant ia clicked" to ASSISTANT_CHANNEL,
+    "assistant ia scan started" to ASSISTANT_CHANNEL,
+    "dice assistant discovery acknowledged" to ASSISTANT_CHANNEL,
+    "paywall screen viewed" to PURCHASES_CHANNEL,
+    "purchase started" to PURCHASES_CHANNEL,
+    "purchase succeeded" to PURCHASES_CHANNEL,
+    "purchase failed" to PURCHASES_CHANNEL,
+    "purchase restore started" to PURCHASES_CHANNEL,
+    "purchase restore completed" to PURCHASES_CHANNEL,
+    "purchase restore failed" to PURCHASES_CHANNEL,
 )
 
 private const val DEFAULT_LOGSNAG_EVENT_ICON = "📌"
 
 private val LOGSNAG_EVENT_ICONS: Map<String, String> = mapOf(
+    "application installed" to "📲",
+    "game created" to "🎲",
+    "game completed" to "🏆",
+    "game abandoned" to "🚪",
+    "gameplay density discovery acknowledged" to "📐",
+    "player created" to "👤",
+    "player updated" to "✏️",
+    "player deleted" to "🗑️",
+    "review discovery acknowledged" to "👍",
+    "review dialog opened" to "⭐",
+    "review postponed" to "⏳",
     "review prompt shown" to "💬",
+    "assistant ia clicked" to "🤖",
+    "assistant ia scan started" to "📷",
+    "dice assistant discovery acknowledged" to "🧠",
+    "paywall screen viewed" to "👑",
+    "purchase started" to "🛒",
     "purchase succeeded" to "🎉",
+    "purchase failed" to "⚠️",
+    "purchase restore started" to "🔄",
+    "purchase restore completed" to "✅",
+    "purchase restore failed" to "❌",
 )
